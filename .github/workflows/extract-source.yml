@@ -110,7 +110,7 @@ jobs:
               "files": files
           }
           (report_dir / "manifest.json").write_text(
-              json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n",
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
               encoding="utf-8"
           )
           rows = [
@@ -123,7 +123,7 @@ jobs:
               "| Path | Bytes | SHA-256 |", "|---|---:|---|"
           ]
           rows += [f"| `{f['path']}` | {f['size_bytes']} | `{f['sha256']}` |" for f in files]
-          (report_dir / "REPORT.md").write_text("\\n".join(rows) + "\\n", encoding="utf-8")
+          (report_dir / "REPORT.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
           print(f"Validated {len(files)} files ({total:,} bytes).")
           PY
 
