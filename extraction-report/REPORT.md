@@ -1,9 +1,6 @@
-# Iranian Cars 3D — extraction report
+# Iranian Cars 3D
 
-- Archive: `iranian-cars-3d-source.zip`
-- SHA-256: `c4eb2c6a5eba17b1632c84808290198c9881bdb1497b36fbd2f96cea70edfa14`
-- ZIP entries: 255
-- Files extracted: 214
+- Files : 214
 - Total size: 459,413 bytes
 
 | Path | Bytes | SHA-256 |
