@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "iraniancars",
+  "version": "${version}",
+  "name": "Iranian Cars 3D",
+  "description": "Complete Iranian vehicle simulator for Minecraft. Full 3D exteriors and interiors, real driving physics, manual/automatic transmission, multiplayer seats, Iranian Car Dealership, item-based economy and personal garages.",
+  "authors": ["AghaBanafshi"],
+  "contact": {},
+  "license": "All rights reserved",
+  "icon": "assets/iraniancars/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.aghabanafshi.iraniancars.IranianCars"],
+    "client": ["com.aghabanafshi.iraniancars.client.IranianCarsClient"],
+    "fabric-datagen": []
+  },
+  "mixins": ["iraniancars.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.5",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "creator": "AghaBanafshi",
+    "credits": "IRANIAN CARS 3D - CREATED BY AGHABANAFSHI",
+    "modmenu": {
+      "links": {}
+    }
+  }
+}

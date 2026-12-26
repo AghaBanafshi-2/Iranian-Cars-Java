@@ -1,0 +1,112 @@
+{
+  "horn": {
+    "sounds": [
+      "iraniancars:horn"
+    ]
+  },
+  "gear_shift": {
+    "sounds": [
+      "iraniancars:gear_shift"
+    ]
+  },
+  "door_open": {
+    "sounds": [
+      "iraniancars:door_open"
+    ]
+  },
+  "door_close": {
+    "sounds": [
+      "iraniancars:door_close"
+    ]
+  },
+  "brake": {
+    "sounds": [
+      "iraniancars:brake"
+    ]
+  },
+  "signal_tick": {
+    "sounds": [
+      "iraniancars:signal_tick"
+    ]
+  },
+  "purchase": {
+    "sounds": [
+      "iraniancars:purchase"
+    ]
+  },
+  "engine_small_start": {
+    "sounds": [
+      "iraniancars:engine_small_start"
+    ]
+  },
+  "engine_small_stop": {
+    "sounds": [
+      "iraniancars:engine_small_stop"
+    ]
+  },
+  "engine_small_loop": {
+    "sounds": [
+      "iraniancars:engine_small_loop"
+    ]
+  },
+  "engine_std_start": {
+    "sounds": [
+      "iraniancars:engine_std_start"
+    ]
+  },
+  "engine_std_stop": {
+    "sounds": [
+      "iraniancars:engine_std_stop"
+    ]
+  },
+  "engine_std_loop": {
+    "sounds": [
+      "iraniancars:engine_std_loop"
+    ]
+  },
+  "engine_turbo_start": {
+    "sounds": [
+      "iraniancars:engine_turbo_start"
+    ]
+  },
+  "engine_turbo_stop": {
+    "sounds": [
+      "iraniancars:engine_turbo_stop"
+    ]
+  },
+  "engine_turbo_loop": {
+    "sounds": [
+      "iraniancars:engine_turbo_loop"
+    ]
+  },
+  "engine_diesel_start": {
+    "sounds": [
+      "iraniancars:engine_diesel_start"
+    ]
+  },
+  "engine_diesel_stop": {
+    "sounds": [
+      "iraniancars:engine_diesel_stop"
+    ]
+  },
+  "engine_diesel_loop": {
+    "sounds": [
+      "iraniancars:engine_diesel_loop"
+    ]
+  },
+  "engine_sport_start": {
+    "sounds": [
+      "iraniancars:engine_sport_start"
+    ]
+  },
+  "engine_sport_stop": {
+    "sounds": [
+      "iraniancars:engine_sport_stop"
+    ]
+  },
+  "engine_sport_loop": {
+    "sounds": [
+      "iraniancars:engine_sport_loop"
+    ]
+  }
+}

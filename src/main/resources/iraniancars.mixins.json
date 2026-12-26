@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.aghabanafshi.iraniancars.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "CameraMixin",
+    "LivingEntityRendererMixin",
+    "PlayerEntityModelMixin",
+    "PlayerEntityRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
