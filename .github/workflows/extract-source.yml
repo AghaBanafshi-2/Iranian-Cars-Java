@@ -1,0 +1,228 @@
+name: Extract Iranian Cars 3D Source
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: ZIP file path in the repository
+        required: true
+        default: iranian-cars-3d-source.zip
+        type: string
+  push:
+    paths:
+      - "iranian-cars-3d-source.zip"
+      - ".github/workflows/extract-source.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extract-iranian-cars-source
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Validate and extract source archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate and extract ZIP with detailed report
+        id: extract
+        env:
+          ARCHIVE_PATH: ${{ github.event.inputs.archive || 'iranian-cars-3d-source.zip' }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import stat
+          import sys
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          archive = Path(os.environ["ARCHIVE_PATH"])
+          output = Path("extracted-source")
+          report_dir = Path("extraction-report")
+          report_dir.mkdir(parents=True, exist_ok=True)
+
+          if not archive.is_file():
+              print(f"::error::ZIP archive not found: {archive}")
+              sys.exit(1)
+
+          archive_size = archive.stat().st_size
+          print("=" * 78)
+          print("IRANIAN CARS 3D — SOURCE EXTRACTION")
+          print("=" * 78)
+          print(f"Archive: {archive}")
+          print(f"Archive size: {archive_size:,} bytes ({archive_size / 1024:.2f} KiB)")
+          print(f"SHA-256: {hashlib.sha256(archive.read_bytes()).hexdigest()}")
+
+          if output.exists():
+              import shutil
+              shutil.rmtree(output)
+          output.mkdir(parents=True)
+
+          with zipfile.ZipFile(archive, "r") as zf:
+              members = zf.infolist()
+              if not members:
+                  raise SystemExit("The ZIP archive is empty.")
+
+              print(f"Archive entries: {len(members)}")
+              bad_member = zf.testzip()
+              if bad_member:
+                  raise SystemExit(f"CRC validation failed for: {bad_member}")
+              print("CRC validation: PASSED")
+
+              extracted_files = []
+              extracted_dirs = set()
+              total_uncompressed = 0
+
+              for info in members:
+                  raw_name = info.filename
+                  normalized = raw_name.replace("\\", "/")
+                  member_path = PurePosixPath(normalized)
+
+                  if member_path.is_absolute() or ".." in member_path.parts:
+                      raise SystemExit(f"Unsafe ZIP path rejected: {raw_name}")
+
+                  unix_mode = (info.external_attr >> 16) & 0xFFFF
+                  if stat.S_ISLNK(unix_mode):
+                      raise SystemExit(f"Symbolic link entry rejected for safety: {raw_name}")
+
+                  target = output.joinpath(*member_path.parts)
+                  resolved_output = output.resolve()
+                  resolved_target = target.resolve()
+                  if resolved_target != resolved_output and resolved_output not in resolved_target.parents:
+                      raise SystemExit(f"Path traversal rejected: {raw_name}")
+
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                      extracted_dirs.add(raw_name.rstrip("/"))
+                      print(f"[DIR ] {raw_name}")
+                      continue
+
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  digest = hashlib.sha256()
+                  written = 0
+                  with zf.open(info, "r") as src, target.open("wb") as dst:
+                      while True:
+                          chunk = src.read(1024 * 1024)
+                          if not chunk:
+                              break
+                          dst.write(chunk)
+                          digest.update(chunk)
+                          written += len(chunk)
+
+                  total_uncompressed += written
+                  record = {
+                      "path": str(target.relative_to(output)).replace(os.sep, "/"),
+                      "size_bytes": written,
+                      "sha256": digest.hexdigest(),
+                      "compressed_size_bytes": info.compress_size,
+                  }
+                  extracted_files.append(record)
+                  print(f"[FILE] {record['path']} | {written:,} bytes | SHA256 {record['sha256']}")
+
+              report = {
+                  "archive": str(archive),
+                  "archive_size_bytes": archive_size,
+                  "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                  "entry_count": len(members),
+                  "file_count": len(extracted_files),
+                  "directory_count": len(extracted_dirs),
+                  "total_extracted_bytes": total_uncompressed,
+                  "output_directory": str(output),
+                  "files": extracted_files,
+              }
+
+          report_path = report_dir / "manifest.json"
+          report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          lines = [
+              "# Iranian Cars 3D — Extraction report",
+              "",
+              f"- Archive: `{archive}`",
+              f"- Archive size: {archive_size:,} bytes",
+              f"- Archive SHA-256: `{report['archive_sha256']}`",
+              f"- ZIP entries: {len(members)}",
+              f"- Extracted files: {len(extracted_files)}",
+              f"- Directories: {len(extracted_dirs)}",
+              f"- Extracted size: {total_uncompressed:,} bytes",
+              "- CRC validation: **PASSED**",
+              "- Path traversal checks: **PASSED**",
+              "",
+              "## Extracted files",
+              "",
+              "| File | Size (bytes) | SHA-256 |",
+              "|---|---:|---|",
+          ]
+          for item in extracted_files:
+              lines.append(f"| `{item['path']}` | {item['size_bytes']:,} | `{item['sha256']}` |")
+          (report_dir / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          print("=" * 78)
+          print("EXTRACTION COMPLETED SUCCESSFULLY")
+          print(f"Files: {len(extracted_files)}")
+          print(f"Directories: {len(extracted_dirs)}")
+          print(f"Extracted bytes: {total_uncompressed:,}")
+          print(f"Output: {output.resolve()}")
+          print(f"Reports: {report_dir.resolve()}")
+          print("=" * 78)
+          PY
+
+      - name: Inspect extracted project structure
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          echo "Top-level extracted items:"
+          find extracted-source -mindepth 1 -maxdepth 3 -print | sort
+          echo
+          echo "Build/configuration files:"
+          find extracted-source -type f \(
+            -iname 'build.gradle' -o
+            -iname 'build.gradle.kts' -o
+            -iname 'settings.gradle' -o
+            -iname 'settings.gradle.kts' -o
+            -iname 'gradle.properties' -o
+            -iname 'fabric.mod.json' -o
+            -iname 'README*'
+          \) -print | sort || true
+
+      - name: Upload extracted source and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: iranian-cars-3d-extracted-source
+          path: |
+            extracted-source/
+            extraction-report/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
+          include-hidden-files: true
+
+      - name: Write GitHub Actions summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Iranian Cars 3D — ZIP extraction"
+            echo
+            if [[ -f extraction-report/REPORT.md ]]; then
+              cat extraction-report/REPORT.md
+            else
+              echo "Extraction did not produce a report. Check the step logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
